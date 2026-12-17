@@ -9,6 +9,7 @@ python3 src/gaussian_process.py   wallpapers/gaussian-process.png
 python3 src/flow_matching_3d.py   wallpapers/flow-matching-3d.png
 python3 src/inside_the_gradient.py wallpapers/inside-the-gradient.png --path-color white
 python3 src/inside_the_gradient.py wallpapers/inside-the-gradient-navy-path.png --path-color navy
+python3 src/sgd_hairs.py          wallpapers/sgd-hairs.png
 
 python3 - << 'EOF'
 from pathlib import Path
