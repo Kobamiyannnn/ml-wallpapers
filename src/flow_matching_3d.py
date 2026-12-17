@@ -123,7 +123,7 @@ ax.scatter(sx[:, km], sy[:, km], s=(1.5 * px) ** 2 * 4, color=navy, alpha=0.45, 
 # one trajectory on the outer arm, ending at the red dot
 hi = 209
 ax.plot(sx[hi], sy[hi], color="#071A4A", lw=1.4 * px, alpha=0.85, zorder=5)
-ax.scatter(sx[hi, -1], sy[hi, -1], s=(7.5 * px) ** 2 * 4, color="#F0303C", lw=0, zorder=6)
+ax.scatter(sx[hi, -1], sy[hi, -1], s=(5.5 * px) ** 2 * 4, color="#F0303C", lw=0, zorder=6)
 
 plt.rcParams["mathtext.fontset"] = "stix"
 ax.text(110, H - 120, r"$\dot{\mathbf{x}}_t = v_\theta(\mathbf{x}_t,\, t)$",

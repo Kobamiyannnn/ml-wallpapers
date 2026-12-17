@@ -71,7 +71,7 @@ for P in default_paths().values():
     ax.scatter([P[0, 0]], [P[0, 1]], s=(9 * px) ** 2, facecolor="none", edgecolor=ink, lw=1.4 * px, zorder=6)
 
 # red dot at the global minimum
-ax.scatter([gmin[0]], [gmin[1]], s=(7.5 * px) ** 2 * 4, facecolor="#F0303C", edgecolor="none", lw=0, zorder=9)
+ax.scatter([gmin[0]], [gmin[1]], s=(5.5 * px) ** 2 * 4, facecolor="#F0303C", edgecolor="none", lw=0, zorder=9)
 
 plt.rcParams["mathtext.fontset"] = "stix"
 ax.text(110 / H, 120 / H, r"$\theta_{t+1} = \theta_t - \eta\,\nabla_{\theta}\,\mathcal{L}(\theta_t)$",

@@ -187,7 +187,7 @@ for i in range(1, len(Q3) - 1):            # one dot per iterate, at least 11 px
     last = (qx[i], qy[i])
 
 rx, ry, _, _ = proj(np.array([[GMIN[0], GMIN[1], height(*GMIN) + lift]]))
-ax.scatter(rx, ry, s=(7.5 * px) ** 2 * 4, color="#F0303C", lw=0, zorder=9)
+ax.scatter(rx, ry, s=(5.5 * px) ** 2 * 4, color="#F0303C", lw=0, zorder=9)
 
 fig.canvas.draw()
 layer = np.asarray(fig.canvas.buffer_rgba()).astype(np.float32); plt.close(fig)
