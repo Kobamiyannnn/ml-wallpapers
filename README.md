@@ -1,0 +1,94 @@
+# ml-wallpapers
+
+機械学習の数式から作った、MacBook Air 15インチ（2880×1864）用の壁紙です。
+どの壁紙も、細い線、白から青のグラデーション、赤い点1つで構成しています。
+
+## 壁紙
+
+### 勾配降下法の軌跡
+
+![勾配降下法の軌跡](previews/gradient-descent.jpg)
+
+2変数の損失関数の等高線と、3つの最適化手法の軌跡を描いています。
+背景の色は損失の値そのもので、損失が高いところが白、低いところが青です。
+左下の勾配降下法は局所解で止まります。
+左上の Momentum は最小点を一度通り過ぎてから戻り、右上の Adam はほぼ直線に下ります。
+赤い点は大域的な最小点です。
+
+ファイル：[wallpapers/gradient-descent.png](wallpapers/gradient-descent.png)
+
+### ガウス過程回帰
+
+![ガウス過程回帰](previews/gaussian-process.jpg)
+
+6つの観測点を条件にした事後分布から、関数を48本取り出して描いています。
+白い線は事後平均です。
+背景の色は予測分布の確率密度で、密度が高いほど青くなります。
+観測点では線が1点に集まり、観測点から離れるほど広がります。
+赤い点は観測点の1つです。
+
+ファイル：[wallpapers/gaussian-process.png](wallpapers/gaussian-process.png)
+
+### Flow Matching の軌跡
+
+![Flow Matching の軌跡](previews/flow-matching-3d.jpg)
+
+時間 t を奥行きに取った3次元空間で、t = 0 のノイズ（2次元ガウス分布）が t = 1 のらせん状のデータへ移っていく軌跡を描いています。
+軌跡は学習済みモデルの出力ではありません。
+線形補間の確率パス x_t = (1 − t) x₀ + t x₁ について、このデータセットに対する周辺速度場を厳密に計算し、その ODE を数値的に解いて求めています。
+モデル v_θ が学習で近似しようとする場を、そのまま描いたものです。
+赤い点は、らせんの外側の腕にあるデータ点の1つです。
+
+ファイル：[wallpapers/flow-matching-3d.png](wallpapers/flow-matching-3d.png)
+
+### 損失地形の中から見た勾配降下
+
+![損失地形の中から見た勾配降下](previews/inside-the-gradient.jpg)
+
+1枚目の損失関数を地形にして、Momentum の13回目の更新の位置から最小点の方向を見た風景です。
+地形の高さと色は、損失の値で決めています。
+白い線は、損失の等高線と、パラメータ空間 (θ₁, θ₂) の格子です。
+画面の下から伸びる線は、この位置から先に Momentum がたどる経路で、最小点（赤い点）を一度通り過ぎてから戻ります。
+
+ファイル：[wallpapers/inside-the-gradient.png](wallpapers/inside-the-gradient.png)
+
+経路を紺にした版もあります。
+
+![経路を紺にした版](previews/inside-the-gradient-navy-path.jpg)
+
+ファイル：[wallpapers/inside-the-gradient-navy-path.png](wallpapers/inside-the-gradient-navy-path.png)
+
+## 生成方法
+
+Python 3 と C コンパイラが必要です。
+
+```sh
+pip install -r requirements.txt
+./render_all.sh
+```
+
+`wallpapers/` に壁紙を、`previews/` に README 用の縮小画像を書き出します。
+乱数のシードを固定しているので、同じ環境なら同じ画像になります。
+
+4枚目の地形は、`src/march.c`（ハイトフィールドのレイマーチング）で描画しています。
+初回の実行時に `build/march` へ自動でコンパイルします。
+OpenMP が使えるコンパイラなら並列で動き、使えないコンパイラ（macOS 標準の clang など）では1スレッドで動きます。
+
+解像度は 2880×1864 に固定しています。
+線の太さや点の大きさをピクセル単位で決めているので、別の解像度にするときはそれらも合わせて調整する必要があります。
+
+## ファイル構成
+
+| パス | 内容 |
+| --- | --- |
+| `src/landscape.py` | 1枚目と4枚目で共有する損失関数と最適化手法 |
+| `src/gradient_descent.py` | 勾配降下法の軌跡 |
+| `src/gaussian_process.py` | ガウス過程回帰 |
+| `src/flow_matching_3d.py` | Flow Matching の軌跡 |
+| `src/inside_the_gradient.py` | 損失地形の中から見た勾配降下（`--path-color white` または `navy`） |
+| `src/march.c` | 4枚目で使うレイマーチング |
+| `render_all.sh` | すべての壁紙とプレビューを生成するスクリプト |
+
+## ライセンス
+
+[MIT License](LICENSE)
