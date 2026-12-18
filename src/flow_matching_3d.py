@@ -14,8 +14,13 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
 from PIL import Image
 
-W, H = 2880, 1864
-OUT = sys.argv[1] if len(sys.argv) > 1 else "flow-matching-3d.png"
+import argparse
+ap = argparse.ArgumentParser()
+ap.add_argument("out", nargs="?", default="flow-matching-3d.png")
+ap.add_argument("--size", default="2880x1864", help="WIDTHxHEIGHT, e.g. 3840x2160 for 4K")
+args = ap.parse_args()
+W, H = map(int, args.size.lower().split("x"))
+OUT = args.out
 
 # ---------------- trajectories ----------------
 rng = np.random.default_rng(5)
@@ -54,7 +59,7 @@ def world(t, xy):                                         # t -> world X, data (
     return np.stack([(t - 0.5) * LT, xy[..., 1], xy[..., 0]], -1)
 
 
-az, el, dist, focal = np.deg2rad(48), np.deg2rad(17), 13.0, 2050
+az, el, dist, focal = np.deg2rad(48), np.deg2rad(17), 13.0, 2050 * H / 1864   # same vertical field of view at any size
 target = np.array([0.0, -0.2, 0.0])
 cam = target + dist * np.array([np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)])
 fwd = target - cam; fwd /= np.linalg.norm(fwd)
@@ -85,8 +90,8 @@ navy = np.array(to_rgb("#0B2A78"))
 
 # floor grid
 floorY = -3.4
-lines = [np.stack([np.linspace(-14, 14, 200), np.full(200, floorY), np.full(200, zc)], 1) for zc in np.linspace(-12, 12, 25)]
-lines += [np.stack([np.full(200, xc), np.full(200, floorY), np.linspace(-12, 12, 200)], 1) for xc in np.linspace(-14, 14, 29)]
+lines = [np.stack([np.linspace(-14, 14, 200), np.full(200, floorY), np.full(200, zc)], 1) for zc in np.linspace(-20, 20, 41)]
+lines += [np.stack([np.full(200, xc), np.full(200, floorY), np.linspace(-20, 20, 200)], 1) for xc in np.linspace(-14, 14, 29)]
 segs, cols = [], []
 for P in lines:
     sx, sy, z = project(P)

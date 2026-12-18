@@ -24,13 +24,14 @@ from landscape import loss, S, run_momentum
 ap = argparse.ArgumentParser()
 ap.add_argument("out", nargs="?", default="inside-the-gradient.png")
 ap.add_argument("--path-color", choices=["white", "navy"], default="white")
+ap.add_argument("--size", default="2880x1864", help="WIDTHxHEIGHT, e.g. 3840x2160 for 4K")
 args = ap.parse_args()
 
-W, H = 2880, 1864
+W, H = map(int, args.size.lower().split("x"))
 HS = 0.40                 # terrain height scale
 CAM_K = 13                # camera on this momentum iterate
 CAM_H = 0.035             # camera height above the surface
-FOV_F = 0.62              # focal length / width
+FOV_F = 0.62              # focal length / width of the 2880x1864 original
 DFOG = 2.2                # fog distance
 N_LEVELS = 60             # contour levels (equally spaced in tone)
 GRID = 0.04               # parameter-space grid spacing
@@ -74,7 +75,7 @@ tgt = np.array([GMIN[0], GMIN[1], height(*GMIN) - 0.02])
 fwd = tgt - cam; fwd /= np.linalg.norm(fwd)
 right = np.cross(fwd, [0, 0, 1]); right /= np.linalg.norm(right)
 up = np.cross(right, fwd)
-f = FOV_F * W
+f = FOV_F * 2880 / 1864 * H     # same vertical field of view at any size
 cxp, cyp = W / 2, H / 2
 
 with tempfile.TemporaryDirectory() as tmp:

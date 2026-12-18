@@ -13,11 +13,17 @@ from PIL import Image
 
 from landscape import loss, tone, S, default_paths
 
-W, H = 2880, 1864                  # MacBook Air 15" native resolution
-A = W / H                          # domain: x in [0, A], y in [0, 1] (y up)
-OUT = sys.argv[1] if len(sys.argv) > 1 else "gradient-descent.png"
+import argparse
+ap = argparse.ArgumentParser()
+ap.add_argument("out", nargs="?", default="gradient-descent.png")
+ap.add_argument("--size", default="2880x1864", help="WIDTHxHEIGHT, e.g. 3840x2160 for 4K")
+args = ap.parse_args()
+W, H = map(int, args.size.lower().split("x"))
+OUT = args.out
+A = W / H                          # visible domain: x in [-OFF, A - OFF], y in [0, 1] (y up)
+OFF = (A - 2880 / 1864) / 2        # extra width (vs. the 2880x1864 original) split evenly left and right
 
-xs = (np.arange(W) + 0.5) / H
+xs = (np.arange(W) + 0.5) / H - OFF
 ys = 1 - (np.arange(H) + 0.5) / H
 X, Y = np.meshgrid(xs, ys)
 Lmap = loss(X, Y)
@@ -38,7 +44,7 @@ px = 72 / dpi                      # linewidth (pt) for 1 px
 fig = plt.figure(figsize=(W / dpi, H / dpi), dpi=dpi)
 fig.patch.set_alpha(0)
 ax = fig.add_axes([0, 0, 1, 1])
-ax.set_xlim(0, A); ax.set_ylim(0, 1)
+ax.set_xlim(-OFF, A - OFF); ax.set_ylim(0, 1)
 ax.axis("off"); ax.patch.set_alpha(0)
 
 # contour levels equally spaced in tone; each line is slightly darker (light ground)
@@ -74,7 +80,7 @@ for P in default_paths().values():
 ax.scatter([gmin[0]], [gmin[1]], s=(5.5 * px) ** 2 * 4, facecolor="#F0303C", edgecolor="none", lw=0, zorder=9)
 
 plt.rcParams["mathtext.fontset"] = "stix"
-ax.text(110 / H, 120 / H, r"$\theta_{t+1} = \theta_t - \eta\,\nabla_{\theta}\,\mathcal{L}(\theta_t)$",
+ax.text(110 / H - OFF, 120 / H, r"$\theta_{t+1} = \theta_t - \eta\,\nabla_{\theta}\,\mathcal{L}(\theta_t)$",
         fontsize=30 * px, color=ink, alpha=0.75, ha="left", va="bottom", zorder=8)
 
 fig.canvas.draw()

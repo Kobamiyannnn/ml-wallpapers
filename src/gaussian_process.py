@@ -11,8 +11,13 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from PIL import Image
 
-W, H = 2880, 1864
-OUT = sys.argv[1] if len(sys.argv) > 1 else "gaussian-process.png"
+import argparse
+ap = argparse.ArgumentParser()
+ap.add_argument("out", nargs="?", default="gaussian-process.png")
+ap.add_argument("--size", default="2880x1864", help="WIDTHxHEIGHT, e.g. 3840x2160 for 4K")
+args = ap.parse_args()
+W, H = map(int, args.size.lower().split("x"))
+OUT = args.out
 N_SAMPLES, SEED = 48, 3
 
 # data coords: x in [0, 1] across the width, y in [-1, 1] bottom -> top

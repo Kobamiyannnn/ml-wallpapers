@@ -1,7 +1,16 @@
 # ml-wallpapers
 
-機械学習の数式から作った、MacBook Air 15インチ（2880×1864）用の壁紙です。
+機械学習の数式から作った壁紙です。
 どの壁紙も、細い線、白から青のグラデーション、赤い点1つで構成しています。
+
+サイズは2種類あります。
+
+| フォルダ | サイズ | 用途 |
+| --- | --- | --- |
+| `wallpapers/` | 2880×1864 | MacBook Air 15インチ |
+| `wallpapers/4k/` | 3840×2160 | 4K（16:9）のディスプレイ |
+
+4K 版は縦横比が違うので、画像を引き伸ばさず、同じ構図を 16:9 に合わせて描き直しています。
 
 ## 壁紙
 
@@ -15,7 +24,7 @@
 左上の Momentum は最小点を一度通り過ぎてから戻り、右上の Adam はほぼ直線に下ります。
 赤い点は大域的な最小点です。
 
-ファイル：[wallpapers/gradient-descent.png](wallpapers/gradient-descent.png)
+ファイル：[2880×1864](wallpapers/gradient-descent.png)、[3840×2160](wallpapers/4k/gradient-descent.png)
 
 ### ガウス過程回帰
 
@@ -27,7 +36,7 @@
 観測点では線が1点に集まり、観測点から離れるほど広がります。
 赤い点は観測点の1つです。
 
-ファイル：[wallpapers/gaussian-process.png](wallpapers/gaussian-process.png)
+ファイル：[2880×1864](wallpapers/gaussian-process.png)、[3840×2160](wallpapers/4k/gaussian-process.png)
 
 ### Flow Matching の軌跡
 
@@ -39,7 +48,7 @@
 モデル v_θ が学習で近似しようとする場を、そのまま描いたものです。
 赤い点は、らせんの外側の腕にあるデータ点の1つです。
 
-ファイル：[wallpapers/flow-matching-3d.png](wallpapers/flow-matching-3d.png)
+ファイル：[2880×1864](wallpapers/flow-matching-3d.png)、[3840×2160](wallpapers/4k/flow-matching-3d.png)
 
 ### 損失地形の中から見た勾配降下
 
@@ -50,13 +59,13 @@
 白い線は、損失の等高線と、パラメータ空間 (θ₁, θ₂) の格子です。
 画面の下から伸びる線は、この位置から先に Momentum がたどる経路で、最小点（赤い点）を一度通り過ぎてから戻ります。
 
-ファイル：[wallpapers/inside-the-gradient.png](wallpapers/inside-the-gradient.png)
+ファイル：[2880×1864](wallpapers/inside-the-gradient.png)、[3840×2160](wallpapers/4k/inside-the-gradient.png)
 
 経路を紺にした版もあります。
 
 ![経路を紺にした版](previews/inside-the-gradient-navy-path.jpg)
 
-ファイル：[wallpapers/inside-the-gradient-navy-path.png](wallpapers/inside-the-gradient-navy-path.png)
+ファイル：[2880×1864](wallpapers/inside-the-gradient-navy-path.png)、[3840×2160](wallpapers/4k/inside-the-gradient-navy-path.png)
 
 ### Momentum SGD の軌跡の重ね描き
 
@@ -69,7 +78,7 @@
 谷に入ると軌跡の束がねじれながら細くまとまり、最小点のまわりでは行き過ぎては戻る動きが重なって、紺の芯になります。
 赤い点は大域的な最小点です。
 
-ファイル：[wallpapers/sgd-hairs.png](wallpapers/sgd-hairs.png)
+ファイル：[2880×1864](wallpapers/sgd-hairs.png)、[3840×2160](wallpapers/4k/sgd-hairs.png)
 
 ## 生成方法
 
@@ -80,15 +89,21 @@ pip install -r requirements.txt
 ./render_all.sh
 ```
 
-`wallpapers/` に壁紙を、`previews/` に README 用の縮小画像を書き出します。
+`wallpapers/` と `wallpapers/4k/` に壁紙を、`previews/` に README 用の縮小画像を書き出します。
 乱数のシードを固定しているので、同じ環境なら同じ画像になります。
 
 4枚目の地形は `src/march.c`（ハイトフィールドのレイマーチング）で、5枚目の線の重なりは `src/splat.c`（線の密度の積算）で描画しています。
 どちらも初回の実行時に `build/` へ自動でコンパイルします。
 `march.c` は、OpenMP が使えるコンパイラなら並列で動き、使えないコンパイラ（macOS 標準の clang など）では1スレッドで動きます。
 
-解像度は 2880×1864 に固定しています。
-線の太さや点の大きさをピクセル単位で決めているので、別の解像度にするときはそれらも合わせて調整する必要があります。
+各スクリプトは `--size` で解像度を指定できます（省略すると 2880×1864）。
+
+```sh
+python3 src/sgd_hairs.py out.png --size 3840x2160
+```
+
+構図は高さを基準に決めているので、横長の画面では左右に描画範囲が広がります。
+線の太さや点の大きさはピクセル単位で固定しているので、解像度を上げると、画面に対して相対的に細くなります。
 
 ## ファイル構成
 
@@ -102,7 +117,7 @@ pip install -r requirements.txt
 | `src/march.c` | 4枚目で使うレイマーチング |
 | `src/sgd_hairs.py` | Momentum SGD の軌跡の重ね描き |
 | `src/splat.c` | 5枚目で使う線の密度の積算 |
-| `render_all.sh` | すべての壁紙とプレビューを生成するスクリプト |
+| `render_all.sh` | すべての壁紙（2サイズ）とプレビューを生成するスクリプト |
 
 ## ライセンス
 

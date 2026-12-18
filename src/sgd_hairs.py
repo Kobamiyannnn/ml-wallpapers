@@ -17,9 +17,15 @@ from PIL import Image, ImageDraw
 
 from landscape import loss
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "sgd-hairs.png"
-W, H = 2880, 1864
+import argparse
+ap = argparse.ArgumentParser()
+ap.add_argument("out", nargs="?", default="sgd-hairs.png")
+ap.add_argument("--size", default="2880x1864", help="WIDTHxHEIGHT, e.g. 3840x2160 for 4K")
+args = ap.parse_args()
+W, H = map(int, args.size.lower().split("x"))
+OUT = args.out
 A = W / H
+OFF = (A - 2880 / 1864) / 2        # extra width split evenly left and right
 M, K = 7000, 1600                  # trajectories, steps
 LR, BETA = 0.00003, 0.992          # momentum SGD
 SIGMA, RHO = 0.08, 0.999           # gradient-noise scale and its step-to-step correlation
@@ -54,7 +60,7 @@ for k in range(1, K):
     traj[:, k] = P
 
 pix = np.empty_like(traj)
-pix[..., 0] = traj[..., 0] * H
+pix[..., 0] = (traj[..., 0] + OFF) * H
 pix[..., 1] = (1 - traj[..., 1]) * H
 w = (ALPHA * np.clip(np.arange(K, dtype=np.float32) / 12, 0, 1)) * np.ones((M, 1), np.float32)  # fade in at the start
 
@@ -82,7 +88,7 @@ im = Image.fromarray(np.clip(img + 0.5, 0, 255).astype(np.uint8))
 # red dot at the global minimum (drawn 4x supersampled for a smooth edge)
 gx_, gy_ = np.meshgrid(np.linspace(1.1, 1.3, 401), np.linspace(0.17, 0.37, 401))
 i = np.unravel_index(np.argmin(loss(gx_, gy_)), gx_.shape)
-rx, ry, rad = gx_[i] * H * 4, (1 - gy_[i]) * H * 4, 5.5 * 4
+rx, ry, rad = (gx_[i] + OFF) * H * 4, (1 - gy_[i]) * H * 4, 5.5 * 4
 mask = Image.new("L", (W * 4, H * 4), 0)
 ImageDraw.Draw(mask).ellipse((rx - rad, ry - rad, rx + rad, ry + rad), fill=255)
 im = Image.composite(Image.new("RGB", (W, H), (240, 48, 60)), im, mask.resize((W, H), Image.LANCZOS))
